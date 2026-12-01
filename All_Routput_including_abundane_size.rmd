@@ -45,12 +45,12 @@ Halo_rel_abundance_df <- merge(Halo_rel_abundance_df, Halorutilus_rel, by = "sam
 
 
 ```{r}
-global_coordinates<- rbind(Halo_rel_abundance_df[c('sample','longitude.x', 'latitude.x')])
-global_coordinates$longitude.x<- as.numeric(gsub( ',','.',global_coordinates$longitude.x))
-global_coordinates$latitude.x<- as.numeric(gsub( ',','.',global_coordinates$latitude.x))
+global_coordinates<- rbind(CAYYUAO1_rel[c('sample','longitude', 'latitude')])
+global_coordinates$longitude<- as.numeric(gsub( ',','.',global_coordinates$longitude))
+global_coordinates$latitude<- as.numeric(gsub( ',','.',global_coordinates$latitude))
 
 global_coordinates <- global_coordinates %>% 
-  add_row(sample = "NZ_sample2", longitude.x=174.166, latitude.x=-41.73)
+  add_row(sample = "NZ_sample2", longitude=174.166, latitude=-41.73)
 
 #install.packages('rnaturalearth')
 library(rnaturalearth)
@@ -60,7 +60,7 @@ world <- rnaturalearth::ne_countries(scale = "small", returnclass = "sf")
 
 world  %>%
   ggplot() + geom_sf() + theme_minimal()+
-  geom_point(data = global_coordinates[global_coordinates$sample != 'NZ_sample2',], aes(x=longitude.x, y=latitude.x), size=4)+ theme(legend.title=element_text(size=32), axis.title.x = element_text(size=28), axis.title.y = element_text(size=28), legend.text = element_text(size=24)) + geom_point(data = global_coordinates[global_coordinates$sample == 'NZ_sample2',], aes(x=longitude.x, y=latitude.x), size=4, color='purple')
+  geom_point(data = global_coordinates[global_coordinates$sample != 'NZ_sample2',], aes(x=longitude, y=latitude), size=4)+ theme(legend.title=element_text(size=32), axis.title = element_text(size=28), axis.title.y = element_text(size=28), legend.text = element_text(size=24)) + geom_point(data = global_coordinates[global_coordinates$sample == 'NZ_sample2',], aes(x=longitude, y=latitude), size=4, color='purple')
 
 
 ```
@@ -191,18 +191,29 @@ Size_genomes<- read.delim('/home/mad149/Metagenome_grassmere/Halicovarius_salinu
 Size_genomes$taxa_of_interest[Size_genomes$class == 'Bacteroidia'] <- 'Bacteroidia'
 Size_genomes$taxa_of_interest[Size_genomes$class == 'Rhodothermia'] <- 'Rhodothermia'
 Size_genomes$taxa_of_interest[Size_genomes$family == 'Salinibacteraceae'] <- 'Salinibacteraceae'
+Size_genomes$taxa_of_interest[Size_genomes$family == 'Nanosalinaceae'] <- 'Nanosalinaceae'
+Size_genomes$taxa_of_interest[Size_genomes$family == 'Haloferacaceae'] <- 'Haloferacaceae'
+
 Size_genomes$taxa_of_interest[Size_genomes$order == 'CAILMK01'] <- 'Halicovariales'
 Size_genomes$taxa_of_interest[Size_genomes$family == 'CAYYUA01'] <- 'Halicovariaceae'
 Size_genomes$taxa_of_interest[Size_genomes$order == 'Sphingobacteriales'] <- 'Sphingobacteriales'
 Size_genomes$taxa_of_interest[Size_genomes$accession == 'metabat2_isolate_spades_2.11.fa'] <- 'Ca Halicovarius salinus'
 
 
-Size_genomes$taxa_of_interest<- factor(Size_genomes$taxa_of_interest, levels = c('Sphingobacteriales', 'Bacteroidia', 'Rhodothermia', 'Salinibacteraceae', 'Halicovariales', 'Halicovariaceae', 'Ca Halicovarius salinus'))
+Size_genomes$taxa_of_interest<- factor(Size_genomes$taxa_of_interest, levels = c('Nanosalinaceae', 'Haloferacaceae','Sphingobacteriales', 'Bacteroidia', 'Rhodothermia', 'Salinibacteraceae', 'Halicovariales', 'Halicovariaceae', 'Ca Halicovarius salinus'))
 
-ggplot(Size_genomes, aes(x = genome_size_mbp, fill = taxa_of_interest)) + geom_vline(xintercept =c(median(Size_genomes$genome_size_mbp[Size_genomes$order=='Sphingobacteriales']),median(Size_genomes$genome_size_mbp[Size_genomes$family=='CAYYUA01']), median(Size_genomes$genome_size_mbp[Size_genomes$family=='Salinibacteraceae'])), color=c('black', 'blue', 'red'), size=2.5)+ 
-  geom_histogram(bins = 40, color='black') + scale_fill_manual(values = c('Sphingobacteriales'='grey', 'Bacteroidia'='darkkhaki', 'Rhodothermia'='coral2', 'Salinibacteraceae'='brown1', 'Halicovariales'='deepskyblue', 'Halicovariaceae'='darkslategray1', 'Ca Halicovarius salinus' = 'purple'))+
+ggplot(Size_genomes, aes(x = genome_size_mbp, fill = taxa_of_interest)) + geom_vline(xintercept =c(median(Size_genomes$genome_size_mbp[Size_genomes$order=='Sphingobacteriales']),median(Size_genomes$genome_size_mbp[Size_genomes$family=='CAYYUA01']),median(Size_genomes$genome_size_mbp[Size_genomes$taxa_of_interest=='Haloferacaceae']),median(Size_genomes$genome_size_mbp[Size_genomes$taxa_of_interest=='Nanosalinaceae']),median(Size_genomes$genome_size_mbp[Size_genomes$family=='Salinibacteraceae'])), color=c('black', 'deepskyblue', 'darkseagreen', 'darkgreen','red'), size=2.5)+ geom_histogram(bins = 40, color='black') + scale_fill_manual(values = c('Sphingobacteriales'='grey', 'Bacteroidia'='darkkhaki', 'Rhodothermia'='coral2', 'Salinibacteraceae'='brown1', 'Halicovariales'='deepskyblue', 'Haloferacaceae'= 'darkseagreen',  'Nanosalinaceae' = 'darkgreen','Halicovariaceae'='darkslategray1', 'Ca Halicovarius salinus' = 'purple'))+
   theme(axis.title = element_text(size = 20))+
-  theme(axis.text = element_text(size = 18))+ theme(legend.text = element_text(size = 14))+ theme(legend.title = element_text(size = 16))+scale_x_reverse()
+  theme(axis.text = element_text(size = 18))+ theme(legend.text = element_text(size = 14))+ theme(legend.title = element_text(size = 16))
+
+```
+
+```{r}
+median(Size_genomes$genome_size_mbp[Size_genomes$family=='CAYYUA01'])
+median(Size_genomes$genome_size_mbp[Size_genomes$family=='Salinibacteraceae'])
+median(Size_genomes$genome_size_mbp[Size_genomes$order=='Sphingobacteriales'])
+median(Size_genomes$genome_size_mbp[Size_genomes$taxa_of_interest=='Haloferacaceae'])
+median(Size_genomes$genome_size_mbp[Size_genomes$taxa_of_interest=='Nanosalinaceae'])
 
 ```
 
